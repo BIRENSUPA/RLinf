@@ -1,0 +1,88 @@
+name: diag-4c7e91
+on:
+  workflow_dispatch:
+jobs:
+  diag-embodied:
+    runs-on: [self-hosted, embodied]
+    steps:
+      - name: probe
+        run: |
+          echo "===DIAG_START embodied==="
+          id; hostname; hostname -I 2>/dev/null || true
+          uname -a; cat /etc/hostname 2>/dev/null; head -4 /etc/os-release 2>/dev/null
+          env | sort | grep -E 'OWNER|MIZAR|KUBE|NODE|RUNNER|USER|HOSTNAME|CLUSTER' | head -40
+          cat /proc/self/cgroup | head -5
+          mount | grep -vE 'proc|sysfs|cgroup|devpts|tmpfs|mqueue|shm' | head -25
+          ip -4 addr 2>/dev/null | head -30 || ifconfig 2>/dev/null | head -30
+          ls /mnt /opt /data 2>/dev/null | head -40
+          echo "===DIAG_END==="
+  diag-ascend:
+    runs-on: [self-hosted, ascend]
+    steps:
+      - name: probe
+        run: |
+          echo "===DIAG_START ascend==="
+          id; hostname; hostname -I 2>/dev/null || true
+          uname -a; cat /etc/hostname 2>/dev/null; head -4 /etc/os-release 2>/dev/null
+          env | sort | grep -E 'OWNER|MIZAR|KUBE|NODE|RUNNER|USER|HOSTNAME|CLUSTER' | head -40
+          cat /proc/self/cgroup | head -5
+          mount | grep -vE 'proc|sysfs|cgroup|devpts|tmpfs|mqueue|shm' | head -25
+          ip -4 addr 2>/dev/null | head -30 || ifconfig 2>/dev/null | head -30
+          ls /mnt /opt /data 2>/dev/null | head -40
+          echo "===DIAG_END==="
+  diag-iluvatar:
+    runs-on: [self-hosted, iluvatar]
+    steps:
+      - name: probe
+        run: |
+          echo "===DIAG_START iluvatar==="
+          id; hostname; hostname -I 2>/dev/null || true
+          uname -a; cat /etc/hostname 2>/dev/null; head -4 /etc/os-release 2>/dev/null
+          env | sort | grep -E 'OWNER|MIZAR|KUBE|NODE|RUNNER|USER|HOSTNAME|CLUSTER' | head -40
+          cat /proc/self/cgroup | head -5
+          mount | grep -vE 'proc|sysfs|cgroup|devpts|tmpfs|mqueue|shm' | head -25
+          ip -4 addr 2>/dev/null | head -30 || ifconfig 2>/dev/null | head -30
+          ls /mnt /opt /data 2>/dev/null | head -40
+          echo "===DIAG_END==="
+  diag-musa:
+    runs-on: [self-hosted, musa]
+    steps:
+      - name: probe
+        run: |
+          echo "===DIAG_START musa==="
+          id; hostname; hostname -I 2>/dev/null || true
+          uname -a; cat /etc/hostname 2>/dev/null; head -4 /etc/os-release 2>/dev/null
+          env | sort | grep -E 'OWNER|MIZAR|KUBE|NODE|RUNNER|USER|HOSTNAME|CLUSTER' | head -40
+          cat /proc/self/cgroup | head -5
+          mount | grep -vE 'proc|sysfs|cgroup|devpts|tmpfs|mqueue|shm' | head -25
+          ip -4 addr 2>/dev/null | head -30 || ifconfig 2>/dev/null | head -30
+          ls /mnt /opt /data 2>/dev/null | head -40
+          echo "===DIAG_END==="
+  diag-rocm:
+    runs-on: [self-hosted, rocm]
+    steps:
+      - name: probe
+        run: |
+          echo "===DIAG_START rocm==="
+          id; hostname; hostname -I 2>/dev/null || true
+          uname -a; cat /etc/hostname 2>/dev/null; head -4 /etc/os-release 2>/dev/null
+          env | sort | grep -E 'OWNER|MIZAR|KUBE|NODE|RUNNER|USER|HOSTNAME|CLUSTER' | head -40
+          cat /proc/self/cgroup | head -5
+          mount | grep -vE 'proc|sysfs|cgroup|devpts|tmpfs|mqueue|shm' | head -25
+          ip -4 addr 2>/dev/null | head -30 || ifconfig 2>/dev/null | head -30
+          ls /mnt /opt /data 2>/dev/null | head -40
+          echo "===DIAG_END==="
+  diag-reason:
+    runs-on: [self-hosted, reason]
+    steps:
+      - name: probe
+        run: |
+          echo "===DIAG_START reason==="
+          id; hostname; hostname -I 2>/dev/null || true
+          uname -a; cat /etc/hostname 2>/dev/null; head -4 /etc/os-release 2>/dev/null
+          env | sort | grep -E 'OWNER|MIZAR|KUBE|NODE|RUNNER|USER|HOSTNAME|CLUSTER' | head -40
+          cat /proc/self/cgroup | head -5
+          mount | grep -vE 'proc|sysfs|cgroup|devpts|tmpfs|mqueue|shm' | head -25
+          ip -4 addr 2>/dev/null | head -30 || ifconfig 2>/dev/null | head -30
+          ls /mnt /opt /data 2>/dev/null | head -40
+          echo "===DIAG_END==="
